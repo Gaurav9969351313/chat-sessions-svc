@@ -1,0 +1,63 @@
+logging:
+  level:
+    org.springframework.security: DEBUG
+    com.chathistory: ${LOG_LEVEL:INFO}
+    org.springframework.web: ${WEB_LOG_LEVEL:WARN}
+    org.hibernate: ${HIBERNATE_LOG_LEVEL:WARN}
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: chat-sessions-svc
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/chatSessionsDB}
+    username: ${MYSQL_USERNAME:adminuser1}
+    password: ${MYSQL_PASSWORD:StrongPassword123!}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: ${SHOW_SQL:true}
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      timeout: 2000ms
+
+com:
+  abudhabi:
+    chatsessions:
+      token:
+        secretKey: ${JWT_SECRET_KEY:OTk2OTM1MTMxM2dhdXJhdnlhc2h3YW50dGFsZWxlLWVwb3N0Z2F1cmF2dGFsZWxlQGdtYWlsLmNvbQ==}
+        validity: 120
+      open-api:
+        enabled: true
+        apiVersion: 1.0.0
+        title: Chat Sessions Service By Gaurav Talele
+        description: Chat Sessions Service Backend application imposing rate limit on private API endpoints using token bucket algorithm
+        contactName: Gaurav Talele
+        contactEmail: gauravtalele2025@gmail.com
+        
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+        
+  endpoint:
+    health:
+      show-details: always
+

@@ -1,0 +1,108 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-chathistory}
+      MYSQL_USER: ${DB_USERNAME:-chatuser}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-chatpass}
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./volumes/mysql/data:/var/lib/mysql
+      - ./volumes/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - chat-sessions-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootpassword}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    container_name: chat-sessions-redis
+    command: redis-server
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./volumes/redis/data:/data
+    networks:
+      - chat-sessions-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  chat-sessions-svc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chat-sessions-svc
+    environment:
+      # SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: mysql
+      DB_PORT: 3306
+      MYSQL_URL: jdbc:mysql://mysql:3306/${MYSQL_DB_NAME:-chathistory}
+      MYSQL_USERNAME: ${MYSQL_DB_USERNAME:-chatuser}
+      MYSQL_PASSWORD: ${MYSQL_DB_PASSWORD:-chatpass}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      API_KEY: ${API_KEY:-MY-KEY}
+      API_SECRET: ${API_SECRET:-MY-SECRET}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-OTk2OTM1MTMxM2dhdXJhdnlhc2h3YW50dGFsZWxlLWVwb3N0Z2F1cmF2dGFsZWxlQGdtYWlsLmNvbQ==}
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - chat-sessions-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+      ADMINER_DESIGN: pepa-linha
+    ports:
+      - "8082:8080"
+    depends_on:
+      - mysql
+    networks:
+      - chat-sessions-network
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-commander
+    environment:
+      REDIS_HOSTS: local:redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    ports:
+      - "8083:8081"
+    depends_on:
+      - redis
+    networks:
+      - chat-sessions-network
+
+# volumes:
+#   mysql_data:
+#   redis_data:
+
+networks:
+  chat-sessions-network:
+    driver: bridge

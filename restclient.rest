@@ -1,0 +1,113 @@
+
+@baseurl=http://localhost:8081
+@username=user5
+@sessionId=81503082-9f33-4f34-ae1c-0db6ff0e2277
+@token=eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjaGF0LXNlc3Npb25zLXN2YyIsImlhdCI6MTc1ODk4MTk3OSwiZXhwIjoxNzU4OTg5MTc5LCJhdWQiOlsiNSJdfQ.B1R0ATqgN47I4GIrjROFI21pNvsNdGK8UQIDIUHx7JQ
+
+### Actuator Health Check: Working
+GET {{baseurl}}/actuator/health HTTP/1.1
+# Authorization: Bearer {{token}}
+Content-Type: application/json
+
+# Create User
+###
+POST {{baseurl}}/api/v1/user HTTP/1.1
+Content-Type: application/json
+
+{
+	"emailId": "user5@example.com",
+    "userId": "User5",
+	"password": "password",
+	"planId": "1"
+}
+
+### User Login
+POST {{baseurl}}/api/v1/auth/login HTTP/1.1
+Content-Type: application/json
+
+{
+	"emailId": "user5@example.com",
+	"password": "password"
+}
+
+
+### Chat Sessions
+### Create a new chat session: Working
+POST {{baseurl}}/api/v1/sessions HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+	"userId": "user5",
+	"title": "Test Session",
+	"description": "A test chat session"
+}
+
+### Get a chat session by ID: Working
+GET {{baseurl}}/api/v1/sessions/{{sessionId}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Get all sessions for a user: Working
+GET {{baseurl}}/api/v1/sessions?userId={{username}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Get paginated sessions for a user: Working
+GET {{baseurl}}/api/v1/sessions/paginated?userId={{username}}&page=0&size=1 HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Get favorite sessions for a user: Working
+GET {{baseurl}}/api/v1/sessions/favorites?userId={{username}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Update a chat session: Working
+PUT {{baseurl}}/api/v1/sessions/{{sessionId}} HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+	"title": "Updated Title",
+	"description": "Updated description",
+	"favorite": true
+}
+
+### Mark/unmark session as favorite: Working
+PATCH {{baseurl}}/api/v1/sessions/{{sessionId}}/favorite?favorite=true HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+### Delete a chat session: Working
+DELETE {{baseurl}}/api/v1/sessions/{{sessionId}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Search sessions by title: Working
+GET {{baseurl}}/api/v1/sessions/search?userId={{username}}&query=Test HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Chat Messages
+### Create a new message in a chat session: Working
+POST {{baseurl}}/api/v1/sessions/{{sessionId}}/messages HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+	"sender": "user5",
+	"content": "Hello, world 2!",
+	"context": "optional context"
+}
+
+### Get all messages for a chat session: Working
+GET {{baseurl}}/api/v1/sessions/{{sessionId}}/messages HTTP/1.1
+Authorization: Bearer {{token}}
+
+### Get paginated messages for a chat session: Working
+GET {{baseurl}}/api/v1/sessions/{{sessionId}}/messages/paginated?page=1&size=1 HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+
