@@ -47,7 +47,7 @@
 
 1. Clone the repository:
 ```bash
-git clone 
+git clone https://github.com/Gaurav9969351313/chat-sessions-svc.git
 cd chat-sessions-svc
 ```
 
